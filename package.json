@@ -34,6 +34,7 @@
   },
   "scripts": {
     "build": "npm run clean && tsc",
+    "prepare": "npm run build",
     "check": "npm install && npm outdated",
     "clean": "rimraf dist && rimraf coverage",
     "dev": "DEBUG=* ./bin/homebridge.js -D -P example-plugins/ || true",
