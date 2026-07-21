@@ -442,23 +442,29 @@ export class AccessoryManager {
           log.info('Adding base ServiceArea server')
         }
       }
+    }
 
-      if (accessory.clusters?.powerSource) {
-        const hasBattery = accessory.clusters.powerSource.batPercentRemaining !== undefined
-          || accessory.clusters.powerSource.batChargeLevel !== undefined
-        const hasRechargeable = accessory.clusters.powerSource.batChargeState !== undefined
-        let powerSourceBehavior: BehaviorType = PowerSourceServer
-        if (hasBattery && hasRechargeable) {
-          powerSourceBehavior = (PowerSourceServer as any).with('Battery', 'Rechargeable')
-          log.debug('Adding PowerSource server with battery and rechargeable features')
-        } else if (hasBattery) {
-          powerSourceBehavior = (PowerSourceServer as any).with('Battery')
-          log.debug('Adding PowerSource server with battery feature')
-        } else {
-          log.debug('Adding base PowerSource server')
-        }
-        customBehaviors.push(powerSourceBehavior)
+    // PowerSource (Battery) is a general utility cluster, not vacuum-specific.
+    // Compose it for ANY device type that declares clusters.powerSource (locks,
+    // contact/motion/leak sensors, thermostats, ...), matching how the
+    // electrical-measurement clusters are applied at the top level. Previously
+    // this block lived inside the RoboticVacuumCleaner check above, so battery
+    // was silently dropped for every other device type.
+    if (accessory.clusters?.powerSource) {
+      const hasBattery = accessory.clusters.powerSource.batPercentRemaining !== undefined
+        || accessory.clusters.powerSource.batChargeLevel !== undefined
+      const hasRechargeable = accessory.clusters.powerSource.batChargeState !== undefined
+      let powerSourceBehavior: BehaviorType = PowerSourceServer
+      if (hasBattery && hasRechargeable) {
+        powerSourceBehavior = (PowerSourceServer as any).with('Battery', 'Rechargeable')
+        log.debug('Adding PowerSource server with battery and rechargeable features')
+      } else if (hasBattery) {
+        powerSourceBehavior = (PowerSourceServer as any).with('Battery')
+        log.debug('Adding PowerSource server with battery feature')
+      } else {
+        log.debug('Adding base PowerSource server')
       }
+      customBehaviors.push(powerSourceBehavior)
     }
 
     for (const clusterName of Object.keys(accessory.handlers || {})) {
